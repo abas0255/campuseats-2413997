@@ -2,17 +2,52 @@ import { useEffect, useState } from 'react'
 import { subscribeToVendor, subscribeToMenu } from '../services/vendors.js'
 
 export function useVendor(vendorId) {
-  const [vendor, setVendor] = useState(undefined)
-  const [menu, setMenu] = useState([])
-  const [error, setError] = useState(null)
+  const [state, setState] = useState({
+    vendorId: null,
+    vendor: undefined,
+    menu: [],
+    error: null,
+  })
 
   useEffect(() => {
-    setVendor(undefined)
-    setMenu([])
-    setError(null)
+    if (!vendorId) return
 
-    const stopVendor = subscribeToVendor(vendorId, setVendor, (err) => setError(err.message))
-    const stopMenu = subscribeToMenu(vendorId, setMenu, (err) => setError(err.message))
+    const stopVendor = subscribeToVendor(
+      vendorId,
+      (vendor) => {
+        setState((prev) => ({
+          ...prev,
+          vendorId,
+          vendor,
+          error: null,
+        }))
+      },
+      (err) => {
+        setState((prev) => ({
+          ...prev,
+          vendorId,
+          error: err.message,
+        }))
+      }
+    )
+
+    const stopMenu = subscribeToMenu(
+      vendorId,
+      (menu) => {
+        setState((prev) => ({
+          ...prev,
+          vendorId,
+          menu,
+        }))
+      },
+      (err) => {
+        setState((prev) => ({
+          ...prev,
+          vendorId,
+          error: err.message,
+        }))
+      }
+    )
 
     return () => {
       stopVendor()
@@ -20,5 +55,19 @@ export function useVendor(vendorId) {
     }
   }, [vendorId])
 
-  return { vendor, menu, loading: vendor === undefined && !error, error }
+  if (!vendorId || state.vendorId !== vendorId) {
+    return {
+      vendor: undefined,
+      menu: [],
+      loading: Boolean(vendorId),
+      error: null,
+    }
+  }
+
+  return {
+    vendor: state.vendor,
+    menu: state.menu,
+    loading: state.vendor === undefined && !state.error,
+    error: state.error,
+  }
 }

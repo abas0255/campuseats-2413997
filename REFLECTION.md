@@ -20,7 +20,8 @@ Small components make the code easier to read, maintain, and reuse in different 
 
 1. Order Placement Process
 
-When the user clicks Place Order, the system first checks whether the checkout information is valid. Then, it calls the handlePlaceOrder() function in CartPage.jsx. This function sends the cart details to placeOrders() in orders.js to save the orders in Firestore. After the order is saved successfully, the user will be redirected to the My Orders page. The orders are displayed using useMyOrders() and subscribeToMyOrders(), which listen for changes in Firestore. This is why I do not need to manually update the orders using setOrders().
+When the user clicks Place Order, the system first checks whether the checkout information is valid. Then, it calls the handlePlacegot
+Order() function in CartPage.jsx. This function sends the cart details to placeOrders() in orders.js to save the orders in Firestore. After the order is saved successfully, the user will be redirected to the My Orders page. The orders are displayed using useMyOrders() and subscribeToMyOrders(), which listen for changes in Firestore. This is why I do not need to manually update the orders using setOrders().
 
 2. Firestore Database Structure
 
@@ -41,3 +42,18 @@ This allows students to see their special instructions when viewing their orders
 4.3 Bugs Encountered and Fixes
 
 During this lab, I encountered an error when running my application because of an issue with the OrderStatus component import. I checked the error using the terminal and found that the component was missing its default export. I fixed it by adding export default OrderStatus to the file. I also encountered an error when placing an order because some old cart items did not have a vendorId. I fixed this by removing the old items and adding them again from the updated vendor menus.
+
+## Week 7
+
+
+1. Copy one rule from your firestore.rules (the order or menu rule) and explain it line by line: who is allowed, and which condition stops everyone else?
+
+The menu rule allows everyone to read menu items. Only the admin and the shop owner can write menu data. The isAdmin() function checks if the user has an admin role. The signedIn() function checks if the user is logged in. The vendorOwner(vendorId) function checks the owner of the shop. A student cannot change menu details because the student is not the admin or shop owner.
+
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+For users, a user can read their own profile. The admin can read all user profiles. Only the admin can change user roles. For vendors, everyone can read approved shops. The admin and shop owner have permission to manage vendor data. For menu items, everyone can view the menu. Only the admin and shop owner can add, update or delete menu items. For orders, students can read their own orders, vendors can read orders from their shops, and admins can read all orders. Students can create their own orders and update the pickup time or cancel an order while its status is Received. Vendors can update the order status.
+
+3.Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding vendor buttons in React only changes what users can see on the screen. A student can still try to change the menu price using another method. The student can send a request directly to Firestore. React does not protect the database. Firestore Security Rules check the user’s identity and permission. The rules deny the request if the user is not an admin or shop owner.
