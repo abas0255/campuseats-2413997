@@ -57,3 +57,17 @@ For users, a user can read their own profile. The admin can read all user profil
 3.Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 Hiding vendor buttons in React only changes what users can see on the screen. A student can still try to change the menu price using another method. The student can send a request directly to Firestore. React does not protect the database. Firestore Security Rules check the user’s identity and permission. The rules deny the request if the user is not an admin or shop owner.
+
+## Week 8
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+I created four test files with a total of 11 tests using Vitest and React Testing Library. The validation tests check whether the checkout form accepts valid information and detects missing or incorrect information. These tests can catch problems such as users submitting an order without filling in the required fields. The MenuItemCard tests check whether the item name and price appear, the Add to Cart button works, and sold-out items cannot be added. The ProtectedRoute tests check whether users who are not logged in are redirected to the login page. I also tested my personal feature, Order Notes per Item, to make sure notes are trimmed correctly and long notes are still supported. All 11 tests passed successfully.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit with its fix.
+
+I deployed my CampusEats application using Firebase Hosting. First, I configured Firebase Hosting to use the dist folder and enabled the single-page application rewrite in firebase.json. I also connected the project to my Firebase project, campuseats-2413997, and added a deploy script in package.json. After that, I ran npm run deploy to build and deploy the application. One problem I faced was a permission error when opening a vendor menu because I used an incorrect vendor document ID in the URL. I checked the vendor document in Firestore and opened the correct URL using its actual document ID. My live website is https://campuseats-2413997.web.app.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+If I could make one decision differently, I would plan and organise my code structure earlier. During development, I sometimes had to return to existing files to move functions, fix imports and improve the code. I would separate important functions into service files and keep reusable logic in different files from the beginning. This would make the project easier to understand and maintain. It would also make testing easier because I could test individual functions without depending on the whole application.

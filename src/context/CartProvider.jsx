@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { saveOrderNote } from '../features.js'
 
 function readStorage(key, fallback) {
   try {
@@ -28,7 +29,7 @@ function CartStateProvider({ children, userId }) {
     localStorage.setItem(`ce-notes-${userId}`, JSON.stringify(notes))
   }, [notes, userId])
 
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((prev) => {
       const existing = prev.find((line) => line.item.id === item.id)
 
@@ -42,9 +43,9 @@ function CartStateProvider({ children, userId }) {
 
       return [...prev, { item, qty: 1 }]
     })
-  }
+  }, [])
 
-  function changeQty(itemId, delta) {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((prev) =>
       prev
         .map((line) =>
@@ -54,40 +55,56 @@ function CartStateProvider({ children, userId }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [])
 
-  function changeNote(itemId, note) {
-    setNotes((prev) => ({ ...prev, [itemId]: note }))
-  }
+  const changeNote = useCallback((itemId, note) => {
+  setNotes((prev) => ({
+    ...prev,
+    [itemId]: saveOrderNote(note),
+  }))
+}, [])
 
-  function removeFromCart(itemId) {
+  const removeFromCart = useCallback((itemId) => {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId))
     setNotes((prev) => {
       const updated = { ...prev }
       delete updated[itemId]
       return updated
     })
-  }
+  }, [])
 
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
     setNotes({})
-  }
+  }, [])
 
-  const count = cart.reduce((sum, line) => sum + line.qty, 0)
-  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0)
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0
+    )
 
-  const value = {
+    return {
+      cart,
+      notes,
+      count,
+      total,
+      addToCart,
+      changeQty,
+      changeNote,
+      removeFromCart,
+      clearCart,
+    }
+  }, [
     cart,
     notes,
-    count,
-    total,
     addToCart,
     changeQty,
     changeNote,
     removeFromCart,
     clearCart,
-  }
+  ])
 
   return (
     <CartContext.Provider value={value}>
