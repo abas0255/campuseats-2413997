@@ -2,42 +2,31 @@ import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useAuth } from '../hooks/useAuth.js'
 
-export function CartProvider({ children }) {
-  const { user, loading } = useAuth()
-  const userId = user?.uid || 'guest'
+function readStorage(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key)
+    return saved !== null ? JSON.parse(saved) : fallback
+  } catch {
+    return fallback
+  }
+}
 
-  const [cart, setCart] = useState([])
-  const [notes, setNotes] = useState({})
-  const [loadedUserId, setLoadedUserId] = useState(null)
+function CartStateProvider({ children, userId }) {
+  const [cart, setCart] = useState(() =>
+    readStorage(`campuseats-cart-${userId}`, [])
+  )
 
-  useEffect(() => {
-    if (loading) return
-
-    try {
-      const savedCart = localStorage.getItem(`campuseats-cart-${userId}`)
-      const savedNotes = localStorage.getItem(`ce-notes-${userId}`)
-
-      setCart(savedCart ? JSON.parse(savedCart) : [])
-      setNotes(savedNotes ? JSON.parse(savedNotes) : {})
-    } catch {
-      setCart([])
-      setNotes({})
-    }
-
-    setLoadedUserId(userId)
-  }, [userId, loading])
+  const [notes, setNotes] = useState(() =>
+    readStorage(`ce-notes-${userId}`, {})
+  )
 
   useEffect(() => {
-    if (loadedUserId !== userId) return
-
     localStorage.setItem(`campuseats-cart-${userId}`, JSON.stringify(cart))
-  }, [cart, userId, loadedUserId])
+  }, [cart, userId])
 
   useEffect(() => {
-    if (loadedUserId !== userId) return
-
     localStorage.setItem(`ce-notes-${userId}`, JSON.stringify(notes))
-  }, [notes, userId, loadedUserId])
+  }, [notes, userId])
 
   function addToCart(item) {
     setCart((prev) => {
@@ -88,13 +77,35 @@ export function CartProvider({ children }) {
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
 
-  const value = { cart, notes, count, total, addToCart, changeQty, changeNote, removeFromCart, clearCart }
-
-  if (loading || loadedUserId !== userId) return null
+  const value = {
+    cart,
+    notes,
+    count,
+    total,
+    addToCart,
+    changeQty,
+    changeNote,
+    removeFromCart,
+    clearCart,
+  }
 
   return (
     <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
+  )
+}
+
+export function CartProvider({ children }) {
+  const { user, loading } = useAuth()
+
+  if (loading) return null
+
+  const userId = user?.uid || 'guest'
+
+  return (
+    <CartStateProvider key={userId} userId={userId}>
+      {children}
+    </CartStateProvider>
   )
 }
