@@ -43,3 +43,10 @@
 * What I asked for: Help understanding Firestore Security Rules, managing different user roles and connecting vendor orders with the correct shop owner.
 * What I kept, changed or rejected, and why: I used some code suggestions for the more complicated Firebase functions. I adjusted the code to fit my existing project structure and tested the vendor approval, dashboard and order management features myself.
 * One thing the AI got wrong and how I fixed it: Some suggested file paths did not match my project structure. I checked the existing folders and corrected the file locations and imports.
+
+## Week 8
+
+* Tool(s): ChatGPT, VS Code, React Developer Tools, Vitest, Firebase CLI.
+* What I asked for: I used ChatGPT to help me improve the performance of CampusEats using memo, useCallback, useMemo and lazy loading. I also asked for help setting up Vitest, writing tests, testing my personal feature and deploying the application using Firebase Hosting.
+* What I kept, changed or rejected, and why: I kept the suggestions for improving component performance, splitting pages into separate chunks and creating automated tests. I also used the guidance to configure Firebase Hosting and test the live application. I checked the code and made changes based on my project requirements.
+* One thing the AI got wrong and how I fixed it: During deployment testing, ChatGPT first suggested that my Firestore rules might be causing a permission error. After checking Firestore, I found that I was using the wrong vendor document ID in the URL. I opened the correct vendor URL using its actual document ID, and the menu loaded successfully.
